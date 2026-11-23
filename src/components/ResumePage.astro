@@ -1,0 +1,17 @@
+---
+// Vite includes the available PDFs in the static build and resolves their URLs.
+const files = import.meta.glob<string>('../assets/resume/*.pdf', { eager: true, query: '?url', import: 'default' });
+const english = files['../assets/resume/Resume_Eng_YipengLi.pdf'];
+const chinese = files['../assets/resume/Resume_CN_YipengLi.pdf'];
+const defaultPdf = english || chinese;
+const englishPdf = english || chinese;
+const chinesePdf = chinese || english;
+---
+<section class="card resume-card" aria-label="Resume">
+  {defaultPdf ? <>
+    <iframe class="resume-preview" src={defaultPdf} data-resume-preview data-en={englishPdf} data-zh={chinesePdf} title="Resume PDF"></iframe>
+    <p class="resume-open">
+      <a href={defaultPdf} data-resume-link data-en={englishPdf} data-zh={chinesePdf} target="_blank" rel="noopener noreferrer"><span data-lang="en">Open PDF in a new tab</span><span data-lang="zh">在新标签页打开 PDF</span></a>
+    </p>
+  </> : <p class="resume-empty"><span data-lang="en">Resume PDF is not available.</span><span data-lang="zh">简历 PDF 暂不可用。</span></p>}
+</section>

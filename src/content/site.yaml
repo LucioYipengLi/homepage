@@ -1,0 +1,46 @@
+# 更新此文件后，本地开发服务器会重新加载内容；线上站点需要重新构建部署。
+profile:
+  email: "Lucio.YipengLi@outlook.com"
+  github: "https://github.com/LucioYipengLi"
+  scholar: "https://scholar.google.com/citations?user=xJ2_kWQAAAAJ"
+  resume: "" # 旧字段；顶部简历图标现在跳转到 Resume 页面
+  interests:
+    - "Reinforcement Learning"
+    - "Humanoid"
+    - "Robotics"
+
+# 按照文件中的顺序显示；日期请加引号并使用 YYYY-MM-DD。
+news:
+  - date: "2026-11-12"
+    text: "One paper accepted to RSS !"
+  - date: "2026-11-12"
+    text: "One paper accepted to RSS !"
+  - date: "2026-11-12"
+    text: "One paper accepted to RSS !"
+  - date: "2026-11-12"
+    text: "One paper accepted to RSS !"
+
+# featured: true 的论文同时显示在首页；所有论文显示在论文页面。
+publications:
+  - title: "Title: A way to achieve geatest paper"
+    authors: "Yipeng Li, Huiying Zheng, and 2 more author"
+    venue: "Robotics Society and System"
+    arxiv: ""
+    website: ""
+    featured: true
+  - title: "Title: A way to achieve geatest paper"
+    authors: "Yipeng Li, Huiying Zheng, and 2 more author"
+    venue: "Robotics Society and System"
+    arxiv: ""
+    website: ""
+    featured: false
+
+awards:
+  - "Title: The Best Paper in the world"
+  - "Title: The Best Paper in the world"
+  - "Title: The Best Paper in the world"
+  - "Title: The Best Paper in the world"
+  - "Title: The Best Paper in the world"
+  - "Title: The Best Paper in the world"
+  - "Title: The Best Paper in the worldddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+

@@ -1,0 +1,18 @@
+---
+import ProfileCard from './ProfileCard.astro';
+import PublicationItem from './PublicationItem.astro';
+import { getEntry } from 'astro:content';
+const { news, publications } = (await getEntry('site', 'site'))!.data;
+const featuredPublications = publications.filter(publication => publication.featured);
+---
+<div class="page-stack">
+  <ProfileCard />
+  <section class="card news-card" aria-labelledby="news-heading">
+    <h2 id="news-heading"><span data-lang="en">News</span><span data-lang="zh">最近的动态</span></h2>
+    <ul class="news-list">{news.map(item => <li><time datetime={item.date}>{item.date}</time><span aria-hidden="true">|</span><span>{item.text}</span></li>)}</ul>
+  </section>
+  <section class="card selected-card" aria-labelledby="selected-heading">
+    <h2 id="selected-heading"><span data-lang="en">Selected Pubs.</span><span data-lang="zh">代表作</span></h2>
+    <div class="featured-publications">{featuredPublications.map(publication => <PublicationItem publication={publication} />)}</div>
+  </section>
+</div>

@@ -1,0 +1,22 @@
+---
+import head from '../assets/Head_origin.png';
+import email from '../assets/Email.png';
+import scholar from '../assets/google-scholar.svg';
+import github from '../assets/github.svg';
+import { getEntry } from 'astro:content';
+const { profile } = (await getEntry('site', 'site'))!.data;
+const links = [
+  { label: 'Email', href: `mailto:${profile.email}`, icon: email.src },
+  { label: 'Google Scholar', href: profile.scholar, icon: scholar.src },
+  { label: 'GitHub', href: profile.github, icon: github.src },
+];
+---
+<section class="card profile-card" aria-label="Profile">
+  <div class="portrait"><img src={head.src} alt="Yipeng Li" /></div>
+  <div class="profile-details">
+    <div class="names"><h1 data-lang="en">Yipeng Li</h1><p class="chinese-name" data-lang="en">黎逸鹏</p><h1 class="chinese-name" data-lang="zh">黎逸鹏</h1><p class="english-name" data-lang="zh">Yipeng Li</p></div>
+    <div class="profile-copy"><p data-lang="en">Postgraduate: Shenzhen University (2025-2028)</p><p data-lang="zh">硕士：深圳大学（2025-2028）</p><p><span data-lang="en">Email: </span><span data-lang="zh">电邮: </span><a href={`mailto:${profile.email}`}>{profile.email}</a></p></div>
+    <ul class="interests">{profile.interests.map(interest => <li>{interest}</li>)}</ul>
+  </div>
+  <div class="social-links">{links.map(link => link.href ? <a href={link.href} class="social-link" aria-label={link.label} target={link.href.startsWith('http') ? '_blank' : undefined} rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}><img src={link.icon} alt="" /></a> : <span class="social-link unavailable" title={`${link.label} URL not provided`} aria-label={`${link.label} URL not provided`}><img src={link.icon} alt="" /></span>)}</div>
+</section>

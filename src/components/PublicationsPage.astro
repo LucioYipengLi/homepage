@@ -1,0 +1,9 @@
+---
+import PublicationItem from './PublicationItem.astro';
+import { getEntry } from 'astro:content';
+const { publications, awards } = (await getEntry('site', 'site'))!.data;
+---
+<div class="page-stack">
+  <section class="card publications-card" aria-labelledby="publications-heading"><h2 id="publications-heading"><span data-lang="en">Publications</span><span data-lang="zh">文章</span></h2><div class="publications-list">{publications.map(publication => <PublicationItem publication={publication} />)}</div></section>
+  <section class="card awards-card" aria-labelledby="awards-heading"><h2 id="awards-heading"><span data-lang="en">Awards</span><span data-lang="zh">奖项</span></h2><ul class="awards-list">{awards.map(award => <li><span class="award-label" aria-hidden="true"></span><span>{award}</span></li>)}</ul></section>
+</div>

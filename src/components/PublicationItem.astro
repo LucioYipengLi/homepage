@@ -1,0 +1,14 @@
+---
+interface Publication { title: string; authors: string; venue: string; arxiv: string; website: string }
+interface Props { publication: Publication }
+const { publication } = Astro.props;
+const links = [
+  { label: 'ARXIV', href: publication.arxiv.trim() },
+  { label: 'WEBSITE', href: publication.website.trim() },
+].filter(link => link.href);
+---
+<article class="publication">
+  <div class="publication-visual" aria-hidden="true"><div class="visual-label"></div><div class="visual-image"></div></div>
+  <div class="publication-copy"><h3>{publication.title}</h3><p class="authors">{publication.authors}</p><p class="venue">{publication.venue}</p></div>
+  {links.length > 0 && <div class="publication-links">{links.map(link => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</div>}
+</article>

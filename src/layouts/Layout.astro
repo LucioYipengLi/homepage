@@ -1,23 +1,95 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import { ClientRouter } from 'astro:transitions';
+import calSans from '../assets/Font/CalSans-Regular.ttf?url';
+interface Props { page: 'home' | 'publications' | 'resume'; title: string }
+const { page, title } = Astro.props;
+---
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+<html lang="en" data-theme="light" data-language="en" transition:name="root" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content="Yipeng Li's academic personal website." />
+    <link rel="preload" href={calSans} as="font" type="font/ttf" crossorigin="anonymous" />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+    <title>{title} | Yipeng Li</title>
+    <ClientRouter fallback="swap" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('site-theme');
+        const language = localStorage.getItem('site-language');
+        if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (language === 'zh') { document.documentElement.dataset.language = 'zh'; document.documentElement.lang = 'zh-CN'; }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="canvas"><div class="shell">
+      <Header current={page} />
+      <main><slot /></main>
+    </div></div>
+    <script>
+      const resumeFiles = import.meta.glob<string>('../assets/resume/*.pdf', { eager: true, query: '?url', import: 'default' });
+      const prefetchedResumes = new Set<string>();
+      function prefetchResume() {
+        // The preview already requests the PDF on the Resume page.
+        if (document.querySelector('[data-resume-preview]')) return;
+        const english = resumeFiles['../assets/resume/Resume_Eng_YipengLi.pdf'];
+        const chinese = resumeFiles['../assets/resume/Resume_CN_YipengLi.pdf'];
+        const url = document.documentElement.dataset.language === 'zh' ? chinese || english : english || chinese;
+        if (!url || prefetchedResumes.has(url)) return;
+        prefetchedResumes.add(url);
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = url;
+        link.as = 'document';
+        document.head.append(link);
+      }
+      function scheduleResumePrefetch() {
+        if ('requestIdleCallback' in window) window.requestIdleCallback(prefetchResume);
+        else setTimeout(prefetchResume, 1000);
+      }
+      document.addEventListener('astro:before-swap', (event) => {
+        const current = document.documentElement;
+        const next = event.newDocument.documentElement;
+        next.dataset.theme = current.dataset.theme;
+        next.dataset.language = current.dataset.language;
+        next.lang = current.lang;
+        next.classList.add('nav-arriving');
+      });
+      document.addEventListener('astro:page-load', () => {
+      const root = document.documentElement;
+      const themeButton = document.querySelector<HTMLButtonElement>('[data-toggle-theme]');
+      const languageButton = document.querySelector<HTMLButtonElement>('[data-toggle-language]');
+      function syncButtons() {
+        const dark = root.dataset.theme === 'dark';
+        const chinese = root.dataset.language === 'zh';
+        themeButton?.setAttribute('aria-label', chinese ? (dark ? '切换到浅色模式' : '切换到深色模式') : (dark ? 'Switch to light mode' : 'Switch to dark mode'));
+        themeButton?.setAttribute('aria-pressed', String(dark));
+        languageButton?.setAttribute('aria-label', chinese ? 'Switch to English' : '切换到中文');
+        languageButton?.setAttribute('aria-pressed', String(chinese));
+        const preview = document.querySelector<HTMLIFrameElement>('[data-resume-preview]');
+        const resumeLink = document.querySelector<HTMLAnchorElement>('[data-resume-link]');
+        const pdfUrl = chinese ? preview?.dataset.zh : preview?.dataset.en;
+        if (preview && pdfUrl) {
+          if (preview.getAttribute('src') !== pdfUrl) preview.setAttribute('src', pdfUrl);
+          preview.title = chinese ? '中文简历 PDF' : 'English resume PDF';
+          if (resumeLink) resumeLink.href = pdfUrl;
+        }
+      }
+      function save(key: string, value: string) { try { localStorage.setItem(key, value); } catch {} }
+      themeButton?.addEventListener('click', () => {
+        root.classList.add('theme-transition');
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        save('site-theme', root.dataset.theme);
+        syncButtons();
+      });
+      languageButton?.addEventListener('click', () => { root.dataset.language = root.dataset.language === 'zh' ? 'en' : 'zh'; root.lang = root.dataset.language === 'zh' ? 'zh-CN' : 'en'; save('site-language', root.dataset.language); syncButtons(); scheduleResumePrefetch(); });
+      syncButtons();
+      scheduleResumePrefetch();
+      });
+    </script>
+  </body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
