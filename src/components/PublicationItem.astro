@@ -1,14 +1,30 @@
 ---
-interface Publication { title: string; authors: string; venue: string; arxiv: string; website: string }
+import type { CollectionEntry } from 'astro:content';
+import EntryLabel from './EntryLabel.astro';
+
+type Publication = CollectionEntry<'site'>['data']['publications'][number];
 interface Props { publication: Publication }
 const { publication } = Astro.props;
+const image = publication.image;
+const imageSrc = /^(?:[a-z][a-z\d+.-]*:|\/)/i.test(image)
+  ? image
+  : import.meta.env.BASE_URL + image;
 const links = [
-  { label: 'ARXIV', href: publication.arxiv.trim() },
+  { label: 'PAPER', href: publication.paper || publication.arxiv },
   { label: 'WEBSITE', href: publication.website.trim() },
 ].filter(link => link.href);
 ---
 <article class="publication">
-  <div class="publication-visual" aria-hidden="true"><div class="visual-label"></div><div class="visual-image"></div></div>
+  {(publication.label || publication.image) && (
+    <div class="publication-visual">
+      <EntryLabel text={publication.label} />
+      {publication.image && (
+        <div class="visual-image">
+          <img src={imageSrc} alt={publication.imageAlt} loading="lazy" />
+        </div>
+      )}
+    </div>
+  )}
   <div class="publication-copy"><h3>{publication.title}</h3><p class="authors">{publication.authors}</p><p class="venue">{publication.venue}</p></div>
   {links.length > 0 && <div class="publication-links">{links.map(link => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</div>}
 </article>

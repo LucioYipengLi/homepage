@@ -14,16 +14,28 @@ const site = defineCollection({
     news: z.array(z.object({
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '请使用 YYYY-MM-DD 格式并加引号'),
       text: z.string(),
+      chinese: z.string().trim().default(""),
     })).default([]),
     publications: z.array(z.object({
       title: z.string(),
       authors: z.string(),
       venue: z.string(),
-      arxiv: z.string().default(''),
+      paper: z.string().trim().default(''),
+      arxiv: z.string().trim().default(''),
       website: z.string().default(''),
+      label: z.string().trim().default(''),
+      image: z.string().trim().default(''),
+      imageAlt: z.string().trim().default(''),
       featured: z.boolean().default(false),
     })).default([]),
-    awards: z.array(z.string()).default([]),
+    awards: z.array(z.union([
+      z.string().transform(title => ({ title, label: '', chinese: '' })),
+      z.object({
+        title: z.string(),
+        chinese: z.string().trim().default(""),
+        label: z.string().trim().default(''),
+      }),
+    ])).default([]),
   }),
 });
 
